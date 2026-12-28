@@ -1,241 +1,347 @@
-# ☀️ CrackSight — Solar Cell Defect Detection
+# ☀️ CrackSight --- AI-Based Solar Cell Defect Detection
 
-**An AI-powered system for detecting defects in solar cells using Deep Learning and Electroluminescence (EL) Imaging.**
+**An AI-powered computer vision system for classifying solar-cell
+electroluminescence (EL) images as Good or Defective.**
 
-CrackSight is a Computer Vision project developed as part of the **Programming for AI (PAI)** course. It uses a pretrained ResNet18 model to classify solar cell images as **Good** or **Defective**, helping make solar cell inspection faster and more efficient.
+CrackSight is an academic project developed for the **Programming for AI
+(PAI)** course. It uses transfer learning with a pretrained **ResNet18**
+model to identify potentially defective solar cells from EL images.
 
----
+## Table of Contents
+
+-   [Project Overview](#-project-overview)
+-   [Objectives](#-project-objectives)
+-   [Dataset](#-dataset)
+-   [Methodology](#-methodology)
+-   [Model Architecture](#-model-architecture)
+-   [Evaluation](#-evaluation)
+-   [Streamlit Application](#-streamlit-application)
+-   [Repository Structure](#-repository-structure)
+-   [Technology Stack](#-technology-stack)
+-   [Installation and Execution](#-installation-and-execution)
+-   [Team and Responsibilities](#-team-and-responsibilities)
+-   [Limitations](#-limitations)
+-   [Academic Information](#-academic-information)
 
 ## 📌 Project Overview
 
-Solar panels can appear perfectly functional while containing internal cracks or defects that reduce their efficiency and electricity output.
+Solar-cell defects can reduce photovoltaic performance. Some internal
+cracks and abnormalities are difficult to identify through ordinary
+visual inspection.
 
-Traditional inspection methods can be time-consuming and require specialised expertise. CrackSight addresses this problem by using Deep Learning to automatically analyse Electroluminescence (EL) images and identify potentially defective solar cells.
+CrackSight explores an automated approach using **Electroluminescence
+(EL) imaging** and deep learning. It analyses an image of an individual
+solar cell and predicts whether it belongs to the Good or Defective
+class.
 
-The system provides:
-- Automated solar cell defect classification.
-- Good or Defective predictions.
-- Confidence scores for predictions.
-- A simple, interactive web interface for image uploads.
+### Main capabilities
+
+-   Automated binary classification of solar-cell EL images.
+-   Good or Defective prediction.
+-   Prediction confidence displayed by the application.
+-   Image upload through an interactive Streamlit interface.
+-   Grad-CAM visualizations to help interpret model predictions.
 
 ## 🎯 Project Objectives
 
-- Develop an AI-based solar cell defect detection system.
-- Apply transfer learning using a pretrained ResNet18 architecture.
-- Optimise model hyperparameters using Optuna.
-- Track training experiments and model performance using MLflow.
-- Deploy an interactive application using Streamlit.
+1.  Develop an AI-based solar-cell defect classification system.
+2.  Apply transfer learning using pretrained ResNet18.
+3.  Prepare and preprocess the ELPV image dataset.
+4.  Explore hyperparameters using Optuna.
+5.  Track experiments and metrics using MLflow.
+6.  Evaluate performance using accuracy, precision, recall, and
+    F1-score.
+7.  Provide an interactive Streamlit prediction interface.
+8.  Use Grad-CAM to visualize regions influencing model predictions.
 
 ## 📂 Dataset
 
-The project uses the publicly available **[ELPV Dataset](https://github.com/zae-bayern/elpv-dataset)**.
+CrackSight uses the publicly available [ELPV
+Dataset](https://github.com/zae-bayern/elpv-dataset), which contains
+**2,624 grayscale electroluminescence images** of individual solar
+cells. Defect-probability annotations are used to create binary labels.
 
-The dataset contains:
-- **2,624** grayscale Electroluminescence images of solar cells.
-- Images capturing internal defects that may not be visible through ordinary visual inspection.
-- Defect probability annotations used to create binary classification labels.
+### Classification labels
 
-### Classification Labels
+    Label Class       Rule
+  ------- ----------- ---------------------------
+      `0` Good        Defect probability ≤ 0.5
+      `1` Defective   Defect probability \> 0.5
 
-| Defect Probability | Classification |
-|---|---|
-| ≤ 0.5 | Good (0) |
-| > 0.5 | Defective (1) |
+### Dataset split
 
-### Dataset Distribution
+  Split             Images
+  ------------ -----------
+  Training           1,836
+  Validation           394
+  Testing              394
+  **Total**      **2,624**
 
-| Dataset Split | Number of Images |
-|---|---:|
-| Training | 1,836 |
-| Validation | 394 |
-| Testing | 394 |
-| **Total** | **2,624** |
+The dataset uses a fixed stratified **70/15/15** train/validation/test
+split.
 
-The dataset is divided into training, validation and testing subsets to evaluate the model on both seen and unseen images.
+## ⚙️ Methodology
 
-## ⚙️ Methodology & Workflow
-
-CrackSight follows a structured Deep Learning pipeline:
-
-**1. Data Preprocessing**
-- Load and organise EL images.
-- Resize images to 224 × 224 pixels.
-- Apply image transformations and augmentation, including flipping, to improve generalisation.
-
-**2. Dataset Splitting**
-
-Divide the dataset into training, validation and testing sets using fixed splits for consistent evaluation.
-
-**3. Model Development**
-
-Use **ResNet18**, a convolutional neural network pretrained on ImageNet.
-
-Transfer learning is applied by adapting the pretrained model for binary solar cell defect classification.
-
-**4. Hyperparameter Optimisation**
-
-Use **Optuna** to explore hyperparameter configurations and identify settings that improve model performance.
-
-**5. Experiment Tracking**
-
-Use **MLflow** to record experiments, training configurations, evaluation metrics and model information.
-
-**6. Model Evaluation**
-
-Evaluate the trained model using accuracy, precision, recall and F1-score.
-
-**7. Web Application**
-
-Integrate the trained model into a Streamlit application, allowing users to upload an EL image and receive a prediction with its confidence score.
+1.  **Data preparation:** Load image paths and labels from CSV files and
+    organize the ELPV images.
+2.  **Preprocessing:** Resize images to **224 × 224** pixels, normalize
+    them, and apply flipping augmentation to training images.
+3.  **Dataset splitting:** Use the fixed stratified 70/15/15 split.
+4.  **Model development:** Fine-tune ImageNet-pretrained **ResNet18**
+    for binary classification. Class weights may be considered if
+    defective-class recall needs improvement.
+5.  **Hyperparameter optimization:** Use **Optuna** to explore training
+    configurations.
+6.  **Experiment tracking:** Use **MLflow** to record experiment
+    parameters and metrics.
+7.  **Model evaluation:** Select the model using validation performance,
+    then evaluate the selected model on the held-out test set.
+8.  **Web application:** Integrate the trained model into Streamlit for
+    image upload and prediction.
+9.  **Explainability:** Use **Grad-CAM** heatmaps to highlight image
+    regions that influence predictions.
 
 ## 🧠 Model Architecture
 
-| Component | Description |
-|---|---|
-| Architecture | ResNet18 |
-| Learning Approach | Transfer Learning |
-| Pretrained Weights | ImageNet |
-| Input Resolution | 224 × 224 |
-| Task | Binary Classification |
-| Output Classes | Good / Defective |
-| Training Duration | 8 Epochs |
-| Model Selection | Best Validation F1-score |
-| Weight Precision | 16-bit |
+  Component            Description
+  -------------------- -----------------------------
+  Architecture         ResNet18
+  Learning approach    Transfer learning
+  Pretrained weights   ImageNet
+  Input resolution     224 × 224 pixels
+  Task                 Binary image classification
+  Output classes       Good / Defective
+  Model selection      Best validation performance
+  Explainability       Grad-CAM
 
-The model is fine-tuned on the ELPV dataset, and the checkpoint achieving the best validation F1-score is selected as the final model.
+The final epoch count and model-weight precision should be added only
+after they are confirmed from the actual training configuration.
 
-## 📊 Evaluation Metrics
+## 📊 Evaluation
 
-The model is evaluated using four standard classification metrics:
+  -----------------------------------------------------------------------
+  Metric                              Meaning
+  ----------------------------------- -----------------------------------
+  Accuracy                            Overall proportion of correct
+                                      predictions
 
-| Metric | Purpose |
-|---|---|
-| Accuracy | Overall percentage of correct predictions. |
-| Precision | How many predicted defective cells are actually defective. |
-| Recall | How many actual defective cells the model successfully identifies. |
-| F1-Score | Balance between precision and recall. |
+  Precision                           Of the images predicted Defective,
+                                      how many are actually Defective
 
-**Why Recall Matters:**
+  Recall                              Of all actual Defective images, how
+                                      many are correctly identified
 
-In solar cell inspection, missing a defective cell can lead to undetected damage. Therefore, recall is particularly important when evaluating CrackSight.
+  F1-score                            Harmonic balance between precision
+                                      and recall
+  -----------------------------------------------------------------------
 
-### Model Results
+Recall is important because failing to identify a defective cell may
+allow a potential problem to go unnoticed.
 
-| Accuracy | Precision | Recall | F1-Score |
-|---|---|---|---|
-| To be updated | To be updated | To be updated | To be updated |
+### Current reported result
 
-*Final evaluation results will be added after testing the trained model.*
+  ------------------------------------------------------------------------
+  Evaluation stage      Metric                                      Result
+  --------------------- --------------------- ----------------------------
+  Validation            F1-score                                 **0.806**
 
-## 🖥️ Web Application
+  Final test evaluation Accuracy, precision,                   To be added
+                        recall, F1-score      
+  ------------------------------------------------------------------------
 
-CrackSight includes an interactive web application developed using Streamlit.
+**Note:** 0.806 is the reported validation F1-score, not a test-set
+result. Add final test metrics after evaluating the selected model on
+the held-out test set.
 
-**Application Workflow:**
+## 🖥️ Streamlit Application
 
-1. Upload an Electroluminescence image of a solar cell.
-2. The image is preprocessed automatically.
-3. The trained ResNet18 model analyses the image.
-4. The application displays the predicted classification.
-5. A confidence score is provided alongside the prediction.
+The planned Streamlit application provides this workflow:
 
-**Output Classes:**
-- 🟢 Good
-- 🔴 Defective
+1.  Upload an electroluminescence image of an individual solar cell.
+2.  Apply the same preprocessing used during model development.
+3.  Run the trained ResNet18 model.
+4.  Display the predicted class: Good or Defective.
+5.  Show a confidence score.
+6.  Optionally display a Grad-CAM visualization to help explain the
+    prediction.
 
-## 🗂️ Project Structure
+**Deployment platform:** Streamlit Community Cloud\
+**Application URL:** To be added after deployment.
 
-```text
+## 🗂️ Repository Structure
+
+``` text
 Crack_Sight/
-│
-├── data.py              # Dataset loading and preprocessing
-├── train.py             # Model training pipeline
-├── app.py               # Streamlit web application
-│
-├── train.csv            # Training dataset split
-├── val.csv              # Validation dataset split
-├── test.csv             # Testing dataset split
-│
-├── model.pth            # Trained model weights
-├── requirements.txt     # Project dependencies
-│
-└── README.md            # Project documentation
+├── data.py                  # Dataset loading and preprocessing
+├── train.py                 # Model training pipeline
+├── app.py                   # Streamlit application
+├── grad_cam.py              # Grad-CAM explainability
+├── train.csv                # Training split metadata
+├── val.csv                  # Validation split metadata
+├── test.csv                 # Testing split metadata
+├── model.pth                # Trained model weights
+├── requirements.txt         # Application/project dependencies
+├── requirements-train.txt   # Training dependencies
+└── README.md                # Project documentation
 ```
 
-## 🛠️ Technologies & Tools
+The ELPV image dataset is downloaded separately. Ensure its directory
+matches the image path configured in `data.py`.
 
-| Technology | Purpose |
-|---|---|
-| Python | Core programming language |
-| PyTorch | Deep Learning model development |
-| ResNet18 | Image classification architecture |
-| Optuna | Hyperparameter optimisation |
-| MLflow | Experiment tracking |
-| Streamlit | Interactive web application |
-| NumPy | Numerical operations |
-| Pandas | Data handling |
+## 🛠️ Technology Stack
 
-## 🚀 Installation & Execution
+  Technology       Purpose
+  ---------------- --------------------------------------------
+  Python           Core programming language
+  PyTorch          Deep-learning model development
+  Torchvision      ResNet18 and image transformations
+  ResNet18         Image classification
+  Pandas           CSV and tabular data handling
+  NumPy            Numerical operations
+  Pillow (PIL)     Image loading and processing
+  Optuna           Hyperparameter optimization
+  MLflow           Experiment tracking
+  Streamlit        Interactive web application
+  Grad-CAM         Model explainability
+  Google Colab     Cloud-based model development and training
+  Git and GitHub   Version control and collaboration
 
-Follow these steps to run CrackSight locally.
+## 🚀 Installation and Execution
 
-**1. Clone the repository**
+### 1. Clone the repository
 
-```bash
+``` bash
 git clone https://github.com/malaikahanif35-star/Crack_Sight.git
-```
-
-**2. Navigate to the project directory**
-
-```bash
 cd Crack_Sight
 ```
 
-**3. Install the required dependencies**
+### 2. Install dependencies
 
-```bash
+For the project/application environment:
+
+``` bash
 pip install -r requirements.txt
 ```
 
-**4. Launch the Streamlit application**
+For model training and optimization:
 
-```bash
+``` bash
+pip install -r requirements-train.txt
+```
+
+### 3. Prepare the dataset
+
+Download the [ELPV Dataset](https://github.com/zae-bayern/elpv-dataset).
+Ensure the image directory matches the path configured in `data.py`, and
+that the CSV files are available in the project directory.
+
+### 4. Launch the Streamlit application
+
+Once `app.py`, the trained checkpoint, and required dependencies are
+available:
+
+``` bash
 streamlit run app.py
 ```
 
-The application will open in your default browser.
+The application will open in a browser.
+
+> These commands describe the intended workflow. The application
+> requires the completed `app.py` file and a compatible model checkpoint
+> before it can run successfully.
+
+## 👥 Team and Responsibilities
+
+  -----------------------------------------------------------------------
+  Team member             Role                    Responsibility
+  ----------------------- ----------------------- -----------------------
+  **Ayma**                Data Preparation        Load the ELPV dataset,
+                                                  create Good/Defective
+                                                  labels, resize images
+                                                  to 224 × 224, and
+                                                  prepare the fixed
+                                                  stratified
+                                                  train/validation/test
+                                                  split.
+
+  **Abiha Younas**        Model Training          Fine-tune ResNet18
+                                                  using the Colab GPU,
+                                                  save the best model as
+                                                  `model.pth`, and
+                                                  consider class weights
+                                                  if defective-cell
+                                                  recall is low.
+
+  **Malaika Hanif**       MLflow & Optuna         Add MLflow tracking,
+                                                  run Optuna trials,
+                                                  compare training
+                                                  configurations, report
+                                                  final test metrics, and
+                                                  collect experiment
+                                                  evidence.
+
+  **Eman Asghar**         Web Application         Develop the Streamlit
+                                                  application with image
+                                                  upload, prediction
+                                                  output, and confidence
+                                                  score; deploy it on
+                                                  Streamlit Community
+                                                  Cloud.
+
+  **Areeba Nasir**        Grad-CAM & GitHub       Implement Grad-CAM,
+                                                  organize the
+                                                  repository, prepare
+                                                  dependency files and
+                                                  documentation, and
+                                                  submit final project
+                                                  links.
+  -----------------------------------------------------------------------
+
+## 🤝 Collaboration Conventions
+
+-   **Image size:** 224 × 224 pixels
+-   **Class labels:** `0 = Good`, `1 = Defective`
+-   **Model checkpoint filename:** `model.pth`
+-   **Preprocessing:** The application must use the same resize and
+    normalization procedure as model training.
+-   **Model selection:** Use validation performance to select the best
+    checkpoint.
+-   **Final evaluation:** Use the held-out test set for final reporting
+    after model selection.
+
+All team members should understand the complete data-to-prediction
+workflow for the project demonstration and viva.
 
 ## ⚠️ Limitations
 
-- The system is designed specifically for Electroluminescence (EL) images of individual solar cells.
-- It is not designed to analyse ordinary mobile phone photographs of solar panels.
-- Predictions are based on the patterns learned from the ELPV dataset.
-- The model's predictions should be treated as an assistance tool, not a replacement for professional inspection.
-- Final defect assessments should be confirmed by a qualified technician.
+-   CrackSight is designed for electroluminescence (EL) images of
+    individual solar cells.
+-   It is not intended to analyse ordinary mobile-phone photographs of
+    complete solar panels.
+-   Predictions depend on patterns learned from the ELPV dataset and may
+    not generalize to every real-world imaging condition.
+-   Predictions are decision-support information, not a replacement for
+    professional inspection.
+-   Final defect assessments should be confirmed by a qualified
+    technician.
 
 ## 🌱 Expected Impact
 
-CrackSight aims to support faster and more accessible solar cell inspection through Artificial Intelligence.
-
-By automating the initial identification of defective cells, the system can help technicians identify potentially damaged cells, reduce manual inspection effort and support better solar panel maintenance.
-
-## 👥 Project Team
-
-| Team Member | Responsibility |
-|---|---|
-| Ayma |
-| Abiha Younas | 
-| Areeba Nasir |
-| Eman Asghar |
-| Malaika Hanif |
+CrackSight demonstrates how deep learning and computer vision can
+support solar-cell inspection. By automating an initial
+image-classification step, the project aims to help users identify
+potentially defective cells more efficiently and consistently.
 
 ## 🎓 Academic Information
 
-**Course:** Programming for AI (PAI)  
-**Project:** Solar Cell Defect Detection  
-**Project Name:** CrackSight  
-**Degree:** BS Artificial Intelligence  
+  Field           Details
+  --------------- -----------------------------
+  Course          Programming for AI (PAI)
+  Degree          BS Artificial Intelligence
+  Project title   Solar Cell Defect Detection
+  Project name    CrackSight
 
----
+------------------------------------------------------------------------
 
-*CrackSight — Making Solar Cell Inspection Smarter with AI.* ☀️
+**CrackSight --- Making Solar Cell Inspection Smarter with AI. ☀️**
+
